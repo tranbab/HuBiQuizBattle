@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="reset.css">
+    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css">
+    <title>Hubi Quiz - Đăng nhập</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="wrapper">
+        <form id="form-login">
+            <h1 class="form-heading">Hubi Quiz Login</h1>
+            <div class="form-group">
+                <i class="far fa-user"></i>
+                <input type="email" id="email" class="form-input" placeholder="Email đăng nhập" required>
+            </div>
+            <div class="form-group">
+                <i class="fas fa-key"></i>
+                <input type="password" id="password" class="form-input" placeholder="Mật khẩu" required>
+                <div id="eye"><i class="far fa-eye"></i></div>
+            </div>
+            <button type="button" id="btn-login" class="form-submit">Đăng nhập</button>
+            <button type="button" id="btn-signup" class="form-submit btn-signup">Đăng ký tài khoản</button>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.js"></script>
+    <script>
+        // Cấu hình Supabase của bạn
+        const SUPABASE_URL = 'https://tyhqwaunmanubqqyifwj.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5aHF3YXVubWFudWJxcXlpZndqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4ODg4ODAsImV4cCI6MjA4ODQ2NDg4MH0.7BSrbAV2WSY5gqZxQwG4-QybRaF-DNbDceNmFiVF1cQ'; 
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        $(document).ready(function(){
+            // Xử lý ẩn/hiện mật khẩu
+            $('#eye').click(function(){
+                $(this).toggleClass('open');
+                $(this).children('i').toggleClass('fa-eye-slash fa-eye');
+                $(this).prev().attr('type', $(this).hasClass('open') ? 'text' : 'password');
+            });
+
+            // Xử lý Đăng nhập
+            $('#btn-login').click(async function(){
+                const email = $('#email').val();
+                const password = $('#password').val();
+                
+                if(!email || !password) return alert("Vui lòng nhập đủ thông tin!");
+
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                
+                if (error) {
+                    alert("Lỗi: " + error.message);
+                } else {
+                    localStorage.setItem('hubi_user', JSON.stringify(data.user));
+                    window.location.href = 'start.html';
+                }
+            });
+
+            // Xử lý Đăng ký
+            $('#btn-signup').click(async function(){
+                const email = $('#email').val();
+                const password = $('#password').val();
+                
+                if(!email || !password) return alert("Vui lòng nhập đủ thông tin!");
+
+                const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                
+                if (error) {
+                    alert("Lỗi đăng ký: " + error.message);
+                } else {
+                    alert("Đăng ký thành công! Bạn có thể đăng nhập ngay.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
